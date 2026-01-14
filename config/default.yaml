@@ -1,0 +1,65 @@
+# MTF-Net Default Configuration v4 (Final)
+# =============================================================================
+# Key changes: pos_weight 3.0, U_0 auxiliary loss, β softplus constraint
+
+# Data settings
+data:
+  root_dir: "../data/RGBD-Mirror"
+  image_size: 384
+  use_edge: true
+  use_depth: false
+  num_workers: 4
+
+# Model settings
+model:
+  backbone_channels: [96, 192, 384, 768]  # vHeat-Small
+  diffusion_iterations: 3
+  diffusion_dt: 0.1
+  use_pretrained: true
+  pretrained_path: "./pretrained/vHeat_small.pth"
+  logit_scale: 1.5
+
+# Training settings
+training:
+  epochs: 200
+  batch_size: 16
+
+  # Optimizer
+  lr: 3.0e-5
+  physics_lr_mult: 20
+  weight_decay: 1.0e-4
+
+  # Scheduler
+  scheduler: "cosine"
+  warmup_epochs: 10
+
+  # Loss weights (aggressive positive emphasis)
+  bce_weight: 1.0
+  dice_weight: 0.0         # Disabled
+  iou_weight: 1.5          # Structure
+  edge_weight: 1.0         # Sharp boundaries
+  pos_weight: 3.0          # Strong positive emphasis!
+  u0_weight: 0.5           # Auxiliary loss on initial heat source
+
+  # Gradient clipping
+  grad_clip: 1.0
+  use_amp: true
+
+# Physics constraints
+physics:
+  alpha_init: 5.0
+  alpha_min: 2.0
+  alpha_max: 20.0
+  beta_init: 2.0           # Higher initial
+  beta_min: 1.0            # Via softplus + 1.0
+  beta_max: 10.0
+
+# Evaluation
+evaluation:
+  threshold: 0.5
+  eval_interval: 5
+
+# System
+system:
+  seed: 42
+  device: "cuda"
